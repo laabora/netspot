@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>قياس النت وأفضل مكان</title>
+<meta name="description" content="اختبر سرعة الإنترنت في مكانك، واحفظ القياسات وقارن بين الأماكن لتعرف أين النت أقوى.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f172a;color:#e5e7eb;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+.w{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:20px;margin:6px 0 2px}
+h2{font-size:16px;margin:0 0 10px}
+.sub{color:#94a3b8;font-size:13px;margin:0 0 12px}
+.card{background:#1e293b;border-radius:14px;padding:14px;margin:12px 0}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:#334155;color:#fff;min-height:44px}
+button.p{background:#2563eb;font-weight:700;width:100%;font-size:17px}
+button.s{padding:8px 12px;min-height:36px;font-size:13px}
+button.d{background:#7f1d1d}
+button:disabled{opacity:.5}
+input[type=text]{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{background:#0f172a;border-radius:12px;padding:10px;text-align:center}
+.m b{display:block;font-size:26px;direction:ltr}
+.m span{font-size:12px;color:#94a3b8}
+.bar{height:10px;border-radius:6px;background:#0f172a;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:#2563eb;transition:width .3s}
+.big{font-size:44px;font-weight:800;text-align:center;direction:ltr}
+.lbl{text-align:center;font-weight:700;font-size:18px}
+.good{color:#4ade80}.mid{color:#facc15}.bad{color:#f87171}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row label{display:flex;gap:6px;align-items:center;background:#0f172a;padding:8px 12px;border-radius:10px;font-size:14px}
+.it{border-top:1px solid #334155;padding:10px 0;font-size:14px}
+.it:first-child{border-top:0}
+.it .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.it .n{color:#94a3b8;font-size:12px;direction:ltr;text-align:right}
+.note{font-size:12.5px;color:#94a3b8}
+ul{padding-inline-start:20px;margin:6px 0}#uses{list-style:none;padding:0}
+a{color:#60a5fa}
+.ok{color:#4ade80}.err{color:#f87171}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>قياس النت وأفضل مكان</h1>
+<p class="sub">الموقع ده بيقيس النت اللي معاك دلوقتي. مش بيدّيك إنترنت، ولا بيشوف شبكات الواي فاي حواليك (المتصفح مش بيسمح بكده).</p>
+
+<div class="card" id="conn">
+<h2>حالة الاتصال</h2>
+<div id="connInfo" class="note">...</div>
+</div>
+
+<div class="card">
+<h2>اختبار السرعة</h2>
+<div class="row">
+<label><input type="radio" name="mode" value="light" checked> خفيف (حتى 20 ميجا)</label>
+<label><input type="radio" name="mode" value="full"> كامل (حتى 80 ميجا)</label>
+</div>
+<p class="note" id="dataWarn">الاختبار بيستهلك بيانات. لو على باقة موبايل استخدم الخفيف.</p>
+<button class="p" id="go">ابدأ الاختبار</button>
+<div class="bar"><i id="pr"></i></div>
+<div id="stage" class="note" style="text-align:center">جاهز</div>
+<div class="grid" style="margin-top:10px">
+<div class="m"><b id="vD">-</b><span>تحميل (ميجابت/ث)</span></div>
+<div class="m"><b id="vU">-</b><span>رفع (ميجابت/ث)</span></div>
+<div class="m"><b id="vP">-</b><span>التأخير (مللي ث)</span></div>
+<div class="m"><b id="vJ">-</b><span>تذبذب (مللي ث)</span></div>
+</div>
+</div>
+
+<div class="card" id="res" hidden>
+<div class="big" id="score">0</div>
+<div class="lbl" id="verdict"></div>
+<ul id="uses"></ul>
+<h2 style="margin-top:14px">احفظ القياس لمكان</h2>
+<input type="text" id="place" placeholder="اسم المكان (مثلا: الكافيه، البيت، الشغل)" maxlength="60">
+<div class="row">
+<label><input type="radio" name="net" value="واي فاي" checked> واي فاي</label>
+<label><input type="radio" name="net" value="بيانات موبايل"> بيانات موبايل</label>
+</div>
+<div class="row">
+<label><input type="checkbox" id="useLoc"> سجّل موقعي الجغرافي مع القياس</label>
+</div>
+<p class="note">الموقع بيتسجل على جهازك بس، ومش بيتبعت لأي حد. مش هيتسجل غير لو علّمت الخانة ووافقت على إذن المتصفح.</p>
+<button class="p" id="save">حفظ القياس</button>
+<div id="saveMsg" class="note"></div>
+</div>
+
+<div class="card">
+<h2>أماكنك المحفوظة</h2>
+<div id="best" class="note"></div>
+<div id="list"></div>
+<div class="row">
+<button class="s" id="copy" hidden>نسخ القائمة كنص</button>
+<button class="s d" id="clear" hidden>مسح الكل</button>
+</div>
+<textarea id="ta" hidden readonly style="width:100%;height:120px;background:#0f172a;color:#fff;border-radius:10px;border:1px solid #475569;padding:8px"></textarea>
+</div>
+
+<div class="card">
+<h2>نصائح لنت أقوى</h2>
+<ul>
+<li>قيس في أكتر من مكان وقارن. الفرق بين ركنين في نفس الأوضاع ممكن يبقى كبير.</li>
+<li>قرّب من الراوتر، وابعد عن الحيطان السميكة والمعادن والميكروويف.</li>
+<li>لو الواي فاي بطيء جرب بيانات الموبايل، والعكس.</li>
+<li>في الواي فاي، شبكة 5GHz أسرع لكن مداها أقصر. شبكة 2.4GHz أبعد لكن أبطأ.</li>
+<li>اقفل التطبيقات اللي بتحمّل في الخلفية وقت القياس.</li>
+<li>النتيجة بتتغير مع الوقت. كرر القياس في وقت الزحمة وبره الزحمة.</li>
+<li>لو النت ضعيف في مكان معين، أعد تشغيل الراوتر أو غيّر مكانه.</li>
+</ul>
+<p class="note">القياس تقريبي. الاختبار بيتم مع سيرفر Cloudflare (speed.cloudflare.com) وبيعتمد على بعد السيرفر عنك. الأرقام للمقارنة بين الأماكن أكتر من كونها أرقام دقيقة.</p>
+</div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var BASE="https://speed.cloudflare.com/";
+var KEY="netspot_v1";
+var last=null,running=false;
+
+function ar(n,d){return Number(n).toFixed(d==null?1:d)}
+function connInfo(){
+  var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  var h='<div>'+(navigator.onLine?'<span class="ok">متصل بالإنترنت</span>':'<span class="err">مفيش اتصال</span>')+'</div>';
+  if(c){
+    var map={'slow-2g':'ضعيف جدا (2G)','2g':'2G','3g':'3G','4g':'4G أو أحسن'};
+    h+='<div>تقدير المتصفح لنوع الشبكة: '+(map[c.effectiveType]||c.effectiveType||'؟')+'</div>';
+    if(c.downlink)h+='<div>تقدير المتصفح للسرعة: '+c.downlink+' ميجابت/ث</div>';
+    if(c.rtt!=null)h+='<div>تقدير المتصفح للتأخير: '+c.rtt+' مللي ث</div>';
+    if(c.saveData)h+='<div>وضع توفير البيانات شغال</div>';
+    h+='<div class="note">دي تقديرات من المتصفح مش قياس حقيقي. استخدم الاختبار تحت.</div>';
+  }else{
+    h+='<div class="note">متصفحك مبيعرضش تفاصيل نوع الشبكة. الاختبار تحت هيعمل القياس الفعلي.</div>';
+  }
+  $('connInfo').innerHTML=h;
+}
+connInfo();
+window.addEventListener('online',connInfo);window.addEventListener('offline',connInfo);
+var cc=navigator.connection;if(cc&&cc.addEventListener)cc.addEventListener('change',connInfo);
+
+function rnd(){return Math.random().toString(36).slice(2)}
+function setP(p,t){$('pr').style.width=Math.round(p*100)+'%';if(t)$('stage').textContent=t}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+async function latency(){
+  var t=[];
+  for(var i=0;i<9;i++){
+    var s=performance.now();
+    var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},5000);
+    try{var r=await fetch(BASE+"__down?bytes=0&r="+rnd(),{cache:"no-store",signal:ctl.signal});if(!r.ok)throw new Error("HTTP "+r.status);await r.arrayBuffer();}
+    finally{clearTimeout(to)}
+    var d=performance.now()-s;
+    if(i>0)t.push(d);
+    setP(0.02+i*0.01);
+  }
+  t.sort(function(a,b){return a-b});
+  var med=t[Math.floor(t.length/2)];
+  var j=0;for(var k=1;k<t.length;k++)j+=Math.abs(t[k]-t[k-1]);
+  return {ping:med,jitter:j/(t.length-1)};
+}
+
+// download: parallel streams for a fixed time, skip first second (ramp-up)
+async function download(secs,streams,p0,p1,cap){
+  var ctl=new AbortController();
+  var start=performance.now(),total=0,skipAt=null,skipBytes=0,used=0;
+  var stop=false;
+  var timer=setTimeout(function(){stop=true;ctl.abort()},secs*1000);
+  var ui=setInterval(function(){
+    var e=(performance.now()-start)/1000;
+    setP(p0+(p1-p0)*Math.min(1,e/secs));
+    if(skipAt&&total>skipBytes){var m=(total-skipBytes)*8/1e6/((performance.now()-skipAt)/1000);$('vD').textContent=ar(m)}
+  },300);
+  async function one(){
+    while(!stop){
+      try{
+        var r=await fetch(BASE+"__down?bytes=4000000&r="+rnd(),{cache:"no-store",signal:ctl.signal});
+        if(!r.ok)throw new Error("HTTP "+r.status);
+        var rd=r.body.getReader();
+        while(true){
+          var x=await rd.read();if(x.done)break;
+          total+=x.value.length;used+=x.value.length;
+          if(used>=cap&&!stop){stop=true;ctl.abort()}
+          if(!skipAt&&performance.now()-start>1000){skipAt=performance.now();skipBytes=total}
+        }
+      }catch(e){if(stop)break;throw e}
+    }
+  }
+  try{
+    var ps=[];for(var i=0;i<streams;i++)ps.push(one());
+    await Promise.all(ps);
+  }catch(e){
+    if(!stop){clearTimeout(timer);clearInterval(ui);throw e}
+  }
+  clearTimeout(timer);clearInterval(ui);
+  var end=performance.now();
+  if(!skipAt||total<=skipBytes){ // too slow to reach ramp-up cut: use all
+    return {mbps:total*8/1e6/((end-start)/1000),bytes:used};
+  }
+  return {mbps:(total-skipBytes)*8/1e6/((end-skipAt)/1000),bytes:used};
+}
+
+function upload(secs,p0,p1,size){
+  return new Promise(function(resolve,reject){
+        var buf=new Uint8Array(size);
+    for(var i=0;i<size;i+=65536){crypto.getRandomValues(buf.subarray(i,Math.min(i+65536,size)))}
+    var blob=new Blob([buf]);
+    var xhr=new XMLHttpRequest();
+    var start=performance.now(),skipAt=null,skipBytes=0,loaded=0,done=false;
+    function fin(){
+      if(done)return;done=true;clearTimeout(timer);clearInterval(ui);
+      var end=performance.now();
+      var mb;
+      if(skipAt&&loaded>skipBytes)mb=(loaded-skipBytes)*8/1e6/((end-skipAt)/1000);
+      else mb=loaded*8/1e6/((end-start)/1000);
+      resolve({mbps:mb,bytes:loaded});
+    }
+    xhr.open("POST",BASE+"__up?r="+rnd());
+    xhr.upload.onprogress=function(e){
+      loaded=e.loaded;
+      if(!skipAt&&performance.now()-start>1000){skipAt=performance.now();skipBytes=loaded}
+    };
+    xhr.onload=function(){if(xhr.status>=400&&loaded<=0){done=true;clearTimeout(timer);clearInterval(ui);reject(new Error("HTTP "+xhr.status))}else fin()};
+    xhr.onerror=function(){if(loaded>0)fin();else{done=true;clearTimeout(timer);clearInterval(ui);reject(new Error("upload"))}};
+    var timer=setTimeout(function(){try{xhr.abort()}catch(e){}fin()},secs*1000);
+    var ui=setInterval(function(){
+      var e=(performance.now()-start)/1000;setP(p0+(p1-p0)*Math.min(1,e/secs));
+      if(skipAt&&loaded>skipBytes)$('vU').textContent=ar((loaded-skipBytes)*8/1e6/((performance.now()-skipAt)/1000));
+    },300);
+    xhr.send(blob);
+  });
+}
+
+function score(d,u,p,j){
+  // 0-100 based on typical needs
+  var sd=Math.min(1,d/25),su=Math.min(1,u/5),sp=p<=40?1:p>=300?0:1-(p-40)/260,sj=j<=10?1:j>=100?0:1-(j-10)/90;
+  return Math.round(100*(0.45*sd+0.15*su+0.25*sp+0.15*sj));
+}
+function verdict(s){
+  if(s>=80)return['ممتاز','good'];
+  if(s>=60)return['كويس','good'];
+  if(s>=35)return['متوسط','mid'];
+  return['ضعيف','bad'];
+}
+function uses(d,u,p,j){
+  var L=[];
+  function a(ok,t){L.push('<li>'+(ok?'<span class="ok">مناسب</span>':'<span class="err">مش مناسب</span>')+' - '+t+'</li>')}
+  a(d>=1&&p<500,'تصفح ومواقع وواتساب');
+  a(d>=5,'فيديو HD (يوتيوب 720p)');
+  a(d>=15,'فيديو Full HD وتنزيل ملفات كبيرة');
+  a(d>=2&&u>=1&&p<200&&j<50,'مكالمات فيديو ثابتة');
+  a(p<100&&j<40,'ألعاب أونلاين');
+  return L.join('');
+}
+
+$('go').onclick=async function(){
+  if(running)return;
+  if(!navigator.onLine){$('stage').textContent='مفيش اتصال بالإنترنت';return}
+  running=true;$('go').disabled=true;$('res').hidden=true;
+  ['vD','vU','vP','vJ'].forEach(function(i){$(i).textContent='-'});
+  var full=document.querySelector('input[name=mode]:checked').value==='full';
+  var used=0,res={};
+  try{
+    setP(0.02,'قياس التأخير...');
+    var l=await latency();res.ping=l.ping;res.jitter=l.jitter;
+    $('vP').textContent=ar(l.ping,0);$('vJ').textContent=ar(l.jitter,0);
+    setP(0.1,'قياس التحميل...');
+    var d=await download(full?10:5,full?4:2,0.1,0.6,full?60e6:15e6);
+    res.down=d.mbps;used+=d.bytes;$('vD').textContent=ar(d.mbps);
+    setP(0.6,'قياس الرفع...');
+    var u=await upload(full?8:4,0.6,1,(full?16:5)*1024*1024);
+    res.up=u.mbps;used+=u.bytes;$('vU').textContent=ar(u.mbps);
+    setP(1,'خلص. استهلك حوالي '+ar(used/1e6,0)+' ميجا');
+    res.mb=used/1e6;
+    res.score=score(res.down,res.up,res.ping,res.jitter);
+    res.ts=Date.now();
+    last=res;
+    var v=verdict(res.score);
+    $('score').textContent=res.score+'/100';
+    $('score').className='big '+v[1];
+    $('verdict').textContent='جودة الاتصال: '+v[0];
+    $('verdict').className='lbl '+v[1];
+    $('uses').innerHTML=uses(res.down,res.up,res.ping,res.jitter);
+    $('res').hidden=false;$('saveMsg').textContent='';
+    $('res').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    window.__lastErr=String(e&&e.message||e);
+    $('stage').innerHTML='<span class="err">الاختبار فشل. اتأكد من النت وجرب تاني بعد دقيقة. (ممكن السيرفر محجوب في شبكتك أو بيحدّ الطلبات)</span>';
+  }
+  running=false;$('go').disabled=false;
+};
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function store(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+function render(){
+  var a=load();
+  var L=$('list');
+  $('copy').hidden=$('clear').hidden=!a.length;
+  if(!a.length){L.innerHTML='<div class="note">لسه مفيش قياسات محفوظة.</div>';$('best').textContent='';return}
+  // aggregate by place+net for best
+  var g={};
+  a.forEach(function(x){var k=x.place+' ('+x.net+')';(g[k]=g[k]||[]).push(x)});
+  var arr=Object.keys(g).map(function(k){var s=g[k].reduce(function(t,x){return t+x.score},0)/g[k].length;return{k:k,s:s,n:g[k].length}}).sort(function(x,y){return y.s-x.s});
+  if(arr.length>1)$('best').innerHTML='الأفضل لحد دلوقتي: <b>'+esc(arr[0].k)+'</b> (متوسط '+Math.round(arr[0].s)+'/100). الأضعف: '+esc(arr[arr.length-1].k)+' ('+Math.round(arr[arr.length-1].s)+'/100).';
+  else $('best').textContent='احفظ قياسات من أماكن تانية عشان نقارن.';
+  L.innerHTML=a.slice().reverse().map(function(x,ri){
+    var i=a.length-1-ri;
+    var dt=new Date(x.ts).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+    var loc=x.lat!=null?' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.lat+','+x.lon+'">الموقع</a> (±'+Math.round(x.acc)+'م)':'';
+    var v=verdict(x.score);
+    return '<div class="it"><div class="t"><span>'+esc(x.place)+' · '+esc(x.net)+'</span><span class="'+v[1]+'">'+x.score+'/100</span></div>'+
+      '<div class="n">↓'+ar(x.down)+' ↑'+ar(x.up)+' Mbps · ping '+ar(x.ping,0)+' ms</div>'+
+      '<div class="note">'+dt+loc+' <button class="s d" data-i="'+i+'">حذف</button></div></div>';
+  }).join('');
+  [].forEach.call(L.querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var a=load();a.splice(+b.dataset.i,1);store(a);render()}});
+}
+render();
+
+$('save').onclick=function(){
+  if(!last)return;
+  var name=$('place').value.trim();
+  if(!name){$('saveMsg').innerHTML='<span class="err">اكتب اسم المكان الأول.</span>';return}
+  var net=document.querySelector('input[name=net]:checked').value;
+  var rec={place:name,net:net,down:last.down,up:last.up,ping:last.ping,jitter:last.jitter,score:last.score,ts:last.ts};
+  function commit(){
+    var a=load();a.push(rec);
+    if(store(a)){$('saveMsg').innerHTML='<span class="ok">اتحفظ.</span>';render()}
+    else $('saveMsg').innerHTML='<span class="err">المتصفح منع الحفظ (ممكن تصفح خفي).</span>';
+  }
+  if($('useLoc').checked){
+    if(!navigator.geolocation){$('saveMsg').innerHTML='<span class="err">المتصفح مبيدعمش الموقع. هيتحفظ من غير موقع.</span>';commit();return}
+    $('saveMsg').textContent='بنجيب الموقع...';
+    navigator.geolocation.getCurrentPosition(function(p){
+      rec.lat=+p.coords.latitude.toFixed(5);rec.lon=+p.coords.longitude.toFixed(5);rec.acc=p.coords.accuracy;commit();
+    },function(){
+      $('saveMsg').innerHTML='<span class="err">مقدرناش نجيب الموقع (رفضت الإذن أو الـGPS مقفول). اتحفظ من غير موقع.</span>';commit();
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  }else commit();
+};
+$('copy').onclick=function(){
+  var a=load();
+  var t=a.map(function(x){return x.place+' ('+x.net+'): تحميل '+ar(x.down)+' / رفع '+ar(x.up)+' ميجابت، ping '+ar(x.ping,0)+' ms، تقييم '+x.score+'/100'}).join('\n');
+  var ta=$('ta');ta.hidden=false;ta.value=t;ta.focus();ta.select();
+  try{document.execCommand('copy')}catch(e){}
+};
+$('clear').onclick=function(){
+  if(this.dataset.s!=='1'){this.dataset.s='1';this.textContent='اضغط تاني للتأكيد';var b=this;setTimeout(function(){b.dataset.s='';b.textContent='مسح الكل'},4000);return}
+  store([]);this.dataset.s='';this.textContent='مسح الكل';$('ta').hidden=true;render();
+};
+})();
+</script>
+</body>
+</html>
