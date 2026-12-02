@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>قياس النت وأفضل مكان</title>
 <meta name="description" content="اختبر سرعة الإنترنت في مكانك، واحفظ القياسات وقارن بين الأماكن لتعرف أين النت أقوى.">
 <style>
@@ -43,6 +46,7 @@ a{color:#60a5fa}
 </head>
 <body>
 <div class="w">
+<div id="offb" class="card" hidden style="background:#78350f">أنت دلوقتي أوفلاين. تقدر تشوف قياساتك المحفوظة والباقة، لكن الاختبار نفسه محتاج نت.</div>
 <h1>قياس النت وأفضل مكان</h1>
 <p class="sub">الموقع ده بيقيس النت اللي معاك دلوقتي. مش بيدّيك إنترنت، ولا بيشوف شبكات الواي فاي حواليك (المتصفح مش بيسمح بكده).</p>
 
@@ -56,6 +60,10 @@ a{color:#60a5fa}
 <div class="row">
 <label><input type="radio" name="mode" value="light" checked> خفيف (حتى 20 ميجا)</label>
 <label><input type="radio" name="mode" value="full"> كامل (حتى 80 ميجا)</label>
+</div>
+<div class="row"><span class="note">الاختبار على:</span>
+<label><input type="radio" name="net" value="واي فاي" checked> واي فاي</label>
+<label><input type="radio" name="net" value="بيانات موبايل"> بيانات موبايل</label>
 </div>
 <p class="note" id="dataWarn">الاختبار بيستهلك بيانات. لو على باقة موبايل استخدم الخفيف.</p>
 <button class="p" id="go">ابدأ الاختبار</button>
@@ -76,15 +84,25 @@ a{color:#60a5fa}
 <h2 style="margin-top:14px">احفظ القياس لمكان</h2>
 <input type="text" id="place" placeholder="اسم المكان (مثلا: الكافيه، البيت، الشغل)" maxlength="60">
 <div class="row">
-<label><input type="radio" name="net" value="واي فاي" checked> واي فاي</label>
-<label><input type="radio" name="net" value="بيانات موبايل"> بيانات موبايل</label>
-</div>
-<div class="row">
 <label><input type="checkbox" id="useLoc"> سجّل موقعي الجغرافي مع القياس</label>
 </div>
 <p class="note">الموقع بيتسجل على جهازك بس، ومش بيتبعت لأي حد. مش هيتسجل غير لو علّمت الخانة ووافقت على إذن المتصفح.</p>
 <button class="p" id="save">حفظ القياس</button>
 <div id="saveMsg" class="note"></div>
+</div>
+
+<div class="card" id="qcard">
+<h2>باقة النت (تقدير)</h2>
+<div id="qview" class="note">لسه ما حددتش باقتك.</div>
+<p class="note">المتصفح مبيعرفش باقتك ولا الباقي منها. الأرقام هنا من إدخالك إنت، ومن استهلاك اختبارات الموقع ده بس (لما تختار "بيانات موبايل"). استهلاك باقي التطبيقات مش محسوب، فالباقي الحقيقي غالبا أقل. عدّله من رصيدك الفعلي كل فترة (من تطبيق شركتك أو كود الاستعلام).</p>
+<div class="row"><span class="note" style="width:100%">حجم الباقة الكلي (ميجا أو جيجا)</span>
+<input type="text" id="qTotal" inputmode="decimal" placeholder="مثلا 10" style="flex:1"><select id="qUnit" style="padding:11px;border-radius:10px;background:#0f172a;color:#fff;border:1px solid #475569"><option value="1000">جيجا</option><option value="1">ميجا</option></select></div>
+<div class="row"><span class="note" style="width:100%">الباقي دلوقتي حسب تطبيق شركتك (بنفس الوحدة)</span>
+<input type="text" id="qLeft" inputmode="decimal" placeholder="مثلا 6.5"></div>
+<div class="row"><span class="note" style="width:100%">تاريخ تجديد الباقة</span>
+<input type="date" id="qRenew" style="width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff"></div>
+<button class="p" id="qSave">حفظ الباقة</button>
+<div id="qMsg" class="note"></div>
 </div>
 
 <div class="card">
@@ -256,7 +274,8 @@ function uses(d,u,p,j){
 
 $('go').onclick=async function(){
   if(running)return;
-  if(!navigator.onLine){$('stage').textContent='مفيش اتصال بالإنترنت';return}
+  if(!navigator.onLine){$('stage').textContent='أنت أوفلاين. الاختبار محتاج نت.';return}
+  var q0=qload();if(q0&&document.querySelector('input[name=net]:checked').value==='بيانات موبايل'&&q0.leftMB-usedSince(q0.ts)<40&&!window.__qok){window.__qok=1;$('stage').innerHTML='<span class="err">الباقي المقدّر قليل (أقل من 40 ميجا). اضغط ابدأ تاني لو عايز تكمل.</span>';return}
   running=true;$('go').disabled=true;$('res').hidden=true;
   ['vD','vU','vP','vJ'].forEach(function(i){$(i).textContent='-'});
   var full=document.querySelector('input[name=mode]:checked').value==='full';
@@ -273,6 +292,8 @@ $('go').onclick=async function(){
     res.up=u.mbps;used+=u.bytes;$('vU').textContent=ar(u.mbps);
     setP(1,'خلص. استهلك حوالي '+ar(used/1e6,0)+' ميجا');
     res.mb=used/1e6;
+    res.net=document.querySelector('input[name=net]:checked').value;
+    if(res.net==='بيانات موبايل')addUsage(res.mb);qrender();
     res.score=score(res.down,res.up,res.ping,res.jitter);
     res.ts=Date.now();
     last=res;
@@ -317,13 +338,53 @@ function render(){
   }).join('');
   [].forEach.call(L.querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var a=load();a.splice(+b.dataset.i,1);store(a);render()}});
 }
+
+// ---- quota ----
+var QK="netspot_quota_v1",UK="netspot_usage_v1";
+function qload(){try{return JSON.parse(localStorage.getItem(QK)||"null")}catch(e){return null}}
+function uload(){try{return JSON.parse(localStorage.getItem(UK)||"[]")}catch(e){return[]}}
+function usedSince(ts){return uload().filter(function(x){return x.ts>=ts}).reduce(function(t,x){return t+x.mb},0)}
+function fmtMB(m){m=Math.max(0,m);return m>=1000?ar(m/1000,2)+' جيجا':ar(m,0)+' ميجا'}
+function qrender(){
+  var q=qload(),v=$('qview');
+  if(!q){v.textContent='لسه ما حددتش باقتك.';return}
+  var used=usedSince(q.ts),left=q.leftMB-used;
+  var h='<div style="font-size:15px;color:#e5e7eb">الباقي التقريبي: <b class="'+(left<q.totalMB*0.1?'bad':'good')+'">'+fmtMB(left)+'</b> من '+fmtMB(q.totalMB)+'</div>';
+  h+='<div>آخر رصيد أدخلته: '+fmtMB(q.leftMB)+' ('+new Date(q.ts).toLocaleDateString('ar-EG')+')، واستهلكت اختبارات الموقع منه: '+fmtMB(used)+'</div>';
+  if(q.renew){
+    var d=Math.ceil((new Date(q.renew+'T23:59:59')-Date.now())/864e5);
+    if(d>=0){h+='<div>فاضل '+d+' يوم على التجديد'+(d>0&&left>0?'، يعني حوالي '+fmtMB(left/d)+' في اليوم':'')+'.</div>'}
+    else h+='<div class="err">تاريخ التجديد عدّى. حدّث الباقة.</div>';
+  }
+  if(left<=0)h+='<div class="err">الباقي المقدّر خلص. اتأكد من رصيدك الفعلي وحدّثه.</div>';
+  v.innerHTML=h;
+  $('qTotal').value=q.totalMB>=1000&&$('qUnit').value==='1000'?q.totalMB/1000:q.totalMB;
+}
+function num(x){return parseFloat(String(x).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}).replace(',','.'))}
+$('qSave').onclick=function(){
+  var u=+$('qUnit').value,t=num($('qTotal').value)*u,l=num($('qLeft').value)*u;
+  if(!(t>0)||!(l>=0)){$('qMsg').innerHTML='<span class="err">اكتب حجم الباقة والباقي كأرقام.</span>';return}
+  if(l>t){$('qMsg').innerHTML='<span class="err">الباقي أكبر من الباقة الكلية. راجع الأرقام.</span>';return}
+  var q={totalMB:t,leftMB:l,renew:$('qRenew').value||'',ts:Date.now()};
+  try{localStorage.setItem(QK,JSON.stringify(q));$('qMsg').innerHTML='<span class="ok">اتحفظ. العدّاد بيبدأ من الرصيد ده.</span>';$('qLeft').value='';qrender()}
+  catch(e){$('qMsg').innerHTML='<span class="err">المتصفح منع الحفظ.</span>'}
+};
+function addUsage(mb){try{var a=uload();a.push({ts:Date.now(),mb:mb});if(a.length>500)a=a.slice(-500);localStorage.setItem(UK,JSON.stringify(a))}catch(e){}}
+qrender();
+var qq=qload();if(qq&&qq.renew)$('qRenew').value=qq.renew;
+
+// ---- offline ----
+function offUI(){var o=!navigator.onLine;$('offb').hidden=!o;if(o&&!running){$('stage').textContent='أوفلاين: الاختبار محتاج نت'}}
+window.addEventListener('online',offUI);window.addEventListener('offline',offUI);offUI();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
+
 render();
 
 $('save').onclick=function(){
   if(!last)return;
   var name=$('place').value.trim();
   if(!name){$('saveMsg').innerHTML='<span class="err">اكتب اسم المكان الأول.</span>';return}
-  var net=document.querySelector('input[name=net]:checked').value;
+  var net=last.net||document.querySelector('input[name=net]:checked').value;
   var rec={place:name,net:net,down:last.down,up:last.up,ping:last.ping,jitter:last.jitter,score:last.score,ts:last.ts};
   function commit(){
     var a=load();a.push(rec);
